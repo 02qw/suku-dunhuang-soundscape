@@ -109,10 +109,10 @@
 
       // Subtle directional light wash across matte cardstock (preserves crisp shadows and highlights)
       vec3 rgb = col.rgb;
-      float wash = spotMask * uLightBoost * (0.042 + uAudio * 0.055);
-      vec3 tinted = rgb * mix(vec3(1.0), uLightColor * 1.15, 0.32) + uLightColor * 0.12;
-      rgb = mix(rgb, tinted, clamp(wash * (0.75 + 0.25 * ndl), 0.0, 0.18));
-      rgb *= 0.992 + 0.018 * ndl;
+      float wash = spotMask * uLightBoost * (0.072 + uAudio * 0.08);
+      vec3 tinted = rgb * mix(vec3(1.0), uLightColor * 1.18, 0.42) + uLightColor * 0.16;
+      rgb = mix(rgb, tinted, clamp(wash * (0.72 + 0.28 * ndl), 0.0, 0.22));
+      rgb *= 0.990 + 0.022 * ndl;
 
       // Optical-only acoustic light ring (pure light projection on paper, zero geometric warping)
       if (uRippleAge < 3.2) {
@@ -249,8 +249,8 @@
       // 4. Subtle archival paper grain
       float grain = (hash(uv * uViewport * 0.5 + fract(uTime * 0.37)) - 0.5) * 0.014;
 
-      vec3 col = uBeamColor * (shaft * 0.15 + dust + prismBloom * 0.42) + vec3(grain);
-      float alpha = clamp(shaft * 0.2 + dust * 0.62 + prismBloom * 0.48 + abs(grain), 0.0, 0.48);
+      vec3 col = uBeamColor * (shaft * 0.22 + dust * 1.35 + prismBloom * 0.48) + vec3(grain);
+      float alpha = clamp(shaft * 0.27 + dust * 0.72 + prismBloom * 0.52 + abs(grain), 0.0, 0.54);
 
       gl_FragColor = vec4(col, alpha);
     }
@@ -285,15 +285,30 @@
   class SukuWebGLStage {
     constructor(canvas) {
       this.canvas = canvas;
+      const glOpts = {
+        alpha: false,
+        antialias: true,
+        preserveDrawingBuffer: true,
+        failIfMajorPerformanceCaveat: false,
+        powerPreference: 'high-performance',
+      };
       this.gl =
-        canvas.getContext('webgl2', { alpha: false, antialias: true, preserveDrawingBuffer: true }) ||
-        canvas.getContext('webgl', { alpha: false, antialias: true, preserveDrawingBuffer: true });
+        canvas.getContext('webgl2', glOpts) ||
+        canvas.getContext('webgl', glOpts) ||
+        canvas.getContext('experimental-webgl', glOpts);
+      this.ctx2d = null;
+      this.images2d = new Map();
       this.ready = false;
       this.textures = new Map();
       this.rippleOrigin = [0.5, 0.72];
       this.rippleStartTime = -10;
 
-      if (!this.gl) return;
+      if (!this.gl) {
+        // Graceful 2D Canvas fallback if hardware/WebGL acceleration is disabled in browser settings
+        this.ctx2d = canvas.getContext('2d');
+        this.resize();
+        return;
+      }
       const gl = this.gl;
 
       this.layerProg = createProgram(gl, VERT_SRC, LAYER_FRAG_SRC);
@@ -359,7 +374,6 @@
     }
 
     resize() {
-      if (!this.ready) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(1, Math.round(window.innerWidth * dpr));
       const h = Math.max(1, Math.round(window.innerHeight * dpr));
@@ -367,11 +381,15 @@
         this.canvas.width = w;
         this.canvas.height = h;
       }
-      this.gl.viewport(0, 0, w, h);
+      if (this.ready && this.gl) {
+        this.gl.viewport(0, 0, w, h);
+      }
     }
 
     uploadImage(key, img) {
-      if (!this.ready || !img || !img.complete || img.naturalWidth === 0) return;
+      if (!img || !img.complete || img.naturalWidth === 0) return;
+      if (!this.images2d.has(key)) this.images2d.set(key, img);
+      if (!this.ready || !this.gl) return;
       if (this.textures.has(key)) return;
       const gl = this.gl;
       const tex = gl.createTexture();
@@ -391,10 +409,14 @@
     }
 
     beginFrame() {
-      if (!this.ready) return;
-      const gl = this.gl;
-      gl.clearColor(0.07, 0.086, 0.106, 1.0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
+      if (this.ready && this.gl) {
+        const gl = this.gl;
+        gl.clearColor(0.07, 0.086, 0.106, 1.0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+      } else if (this.ctx2d) {
+        this.ctx2d.fillStyle = '#12161b';
+        this.ctx2d.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      }
     }
 
     drawLayerShadow(opts) {
@@ -432,7 +454,39 @@
     }
 
     drawLayer(opts) {
-      if (!this.ready) return;
+      if (!this.ready) {
+        if (!this.ctx2d) return;
+        const img = this.images2d.get(opts.key);
+        if (!img) return;
+        const g = this.ctx2d;
+        const cw = this.canvas.width;
+        const ch = this.canvas.height;
+        const imgAspect = 16 / 9;
+        const viewAspect = cw / Math.max(ch, 1);
+        const drawW = viewAspect > imgAspect ? cw : ch * imgAspect;
+        const drawH = viewAspect > imgAspect ? cw / imgAspect : ch;
+        const sc = opts.scale || 1;
+        const tx = ((opts.tx || 0) / 100) * drawW;
+        const ty = ((opts.ty || 0) / 100) * drawH;
+        const clip = opts.clip || [0, 0, 0, 0];
+        g.save();
+        g.globalAlpha = opts.opacity ?? 1;
+        const sx = (cw - drawW) / 2;
+        const sy = (ch - drawH) / 2;
+        g.beginPath();
+        g.rect(
+          sx + clip[3] * drawW,
+          sy + clip[0] * drawH,
+          drawW * (1 - clip[1] - clip[3]),
+          drawH * (1 - clip[0] - clip[2])
+        );
+        g.clip();
+        g.translate(cw / 2 + tx, ch / 2 + ty);
+        g.scale(sc, sc);
+        g.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+        g.restore();
+        return;
+      }
       const entry = this.textures.get(opts.key);
       if (!entry) return;
 

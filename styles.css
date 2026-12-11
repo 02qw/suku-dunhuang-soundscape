@@ -20,9 +20,9 @@
   --sh-x: 0px;
   --sh-y: 2px;
 
-  --font-display: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", serif;
-  --font-sans: "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", sans-serif;
-  --font-mono: "Sarasa Mono SC", "Noto Sans Mono CJK SC", monospace;
+  --font-display: "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STZhongsong", "FangSong", "Microsoft YaHei Light", "Microsoft YaHei", serif;
+  --font-sans: "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "Sarasa Mono SC", "Cascadia Mono", "Consolas", "Noto Sans Mono CJK SC", monospace;
 }
 
 *,

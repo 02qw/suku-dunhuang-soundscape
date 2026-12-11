@@ -4,10 +4,10 @@
   const params = new URLSearchParams(window.location.search);
   const isScreenshotMode = params.get('screenshot') === '1';
   const paramP = params.has('p') ? parseFloat(params.get('p')) : null;
-  const forceReducedMotion =
-    params.get('reducedMotion') === '1' ||
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+  // Only freeze parallax for explicit ?reducedMotion=1 (many Windows PCs disable OS window animations by default)
+  const forceReducedMotion = params.get('reducedMotion') === '1';
+  const osReducedMotion =
+    !forceReducedMotion && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const clamp01 = (v) => clamp(v, 0, 1);
@@ -541,10 +541,11 @@
     { passive: true }
   );
 
-  if (isFinePointer && !forceReducedMotion && !isScreenshotMode) {
+  if (!forceReducedMotion && !isScreenshotMode) {
     window.addEventListener(
       'pointermove',
       (e) => {
+        if (e.pointerType === 'touch') return;
         ptrTargetX = (e.clientX / window.innerWidth - 0.5) * 2;
         ptrTargetY = (e.clientY / window.innerHeight - 0.5) * 2;
       },
@@ -606,15 +607,21 @@
       window.scrollTo(0, Math.round(targetP * maxScroll));
     }
 
-    // Wait for active textures & fonts before revealing stage
+    // Wait for active textures & fonts (with short 900ms font timeout so offline machines boot immediately)
     const allImgs = [
       ...Array.from(bankImgs.values()),
       s1MidFront,
       s1NearFront,
     ];
+    const fontsReadyOrTimeout = document.fonts
+      ? Promise.race([
+          document.fonts.ready.catch(() => {}),
+          new Promise((r) => setTimeout(r, 900)),
+        ])
+      : Promise.resolve();
     await Promise.all([
       ...allImgs.map((img) => waitForImage(img)),
-      document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve(),
+      fontsReadyOrTimeout,
     ]);
 
     glStage.resize();

@@ -299,9 +299,17 @@
   class SukuStudioGL {
     constructor(canvas) {
       this.canvas = canvas;
+      const glOpts = {
+        alpha: false,
+        antialias: true,
+        preserveDrawingBuffer: true,
+        failIfMajorPerformanceCaveat: false,
+        powerPreference: 'high-performance',
+      };
       this.gl =
-        canvas.getContext('webgl2', { alpha: false, antialias: true, preserveDrawingBuffer: true }) ||
-        canvas.getContext('webgl', { alpha: false, antialias: true, preserveDrawingBuffer: true });
+        canvas.getContext('webgl2', glOpts) ||
+        canvas.getContext('webgl', glOpts) ||
+        canvas.getContext('experimental-webgl', glOpts);
       this.ready = false;
       this.textures = new Map();
       this.rippleOrigin = [0.5, 0.5];
