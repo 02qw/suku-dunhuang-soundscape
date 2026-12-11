@@ -304,12 +304,21 @@
           </button>
         </div>
 
-        <footer class="chamber-footer">
-          <button type="button" id="slits-auto-btn" class="slit-action">
-            <span class="act-slit" aria-hidden="true"></span>
-            <span id="slits-auto-text">自动漫游演奏</span>
-          </button>
-          <p class="chamber-whisper">点击、划过纸缝，或按键盘 A - K 拨响敦煌《琵琶谱》五音</p>
+        <footer class="chamber-footer slits-footer">
+          <div class="slits-toolbar">
+            <div class="frameless-presets" id="repertoire-row" role="group" aria-label="敦煌古谱曲库">
+              <button type="button" class="f-preset is-active" data-piece="qingbei">倾杯乐 · 晨窟</button>
+              <button type="button" class="f-preset" data-piece="yangguan">阳关叠 · 鸣沙</button>
+              <button type="button" class="f-preset" data-piece="yuequan">月泉照 · 疏影</button>
+              <button type="button" class="f-preset" data-piece="jihu">急胡相问 · 破阵</button>
+            </div>
+            <span class="chamber-sep slits-sep" aria-hidden="true"></span>
+            <button type="button" id="slits-auto-btn" class="slit-action">
+              <span class="act-slit" aria-hidden="true"></span>
+              <span id="slits-auto-text">自动漫游演奏</span>
+            </button>
+          </div>
+          <p class="chamber-whisper" id="slits-status-label">点击、划过纸缝或按键盘 A - K 拨响五音 · 择一古谱开启和弦漫游演奏</p>
         </footer>
       </section>
 

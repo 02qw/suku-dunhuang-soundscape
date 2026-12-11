@@ -1108,6 +1108,28 @@ body {
   text-shadow: 0 1px 8px rgba(242, 240, 235, 0.85);
 }
 
+.slits-footer {
+  bottom: clamp(14px, 2.2dvh, 26px);
+  gap: clamp(8px, 1.2dvh, 13px);
+}
+
+.slits-toolbar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 2vw, 28px);
+  pointer-events: auto;
+}
+
+.slits-toolbar .frameless-presets {
+  gap: clamp(14px, 2vw, 28px);
+}
+
+.slits-sep {
+  height: 14px;
+}
+
 /* CHAMBER 3: Frameless Museum Curatorial Wall ("关于 · 电子文创设计理念") */
 .about-wall {
   position: absolute;
