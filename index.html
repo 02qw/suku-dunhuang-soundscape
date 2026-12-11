@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>素窟 - 敦煌建筑纸模与校园声景装置</title>
+  <meta name="description" content="以素白建筑纸雕模型与 WebGL 实时光影重构敦煌空间秩序，内置实时合成的敦煌校园自习声景装置、光影专注钟与可演奏古谱光缝。" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Minimalist Architectural Slit Loader -->
+  <div id="stage-loader" class="stage-loader" aria-live="polite">
+    <div class="loader-slit" aria-hidden="true"></div>
+    <p class="loader-text">校准展厅光线</p>
+  </div>
+
+  <!-- Frameless Diegetic Architectural Corner Anchors (Zero Solid Boxes, Hidden at p = 0) -->
+  <header id="site-header" class="site-header is-hidden" inert>
+    <button type="button" id="brand-home" class="brand-anchor" aria-label="返回开场序幕">
+      <span class="brand-char">素</span>
+      <span class="brand-slit" aria-hidden="true"></span>
+      <span class="brand-char">窟</span>
+    </button>
+
+    <button type="button" class="wall-anchor header-center-anchor" data-open-acoustic="about">
+      <span class="anchor-slit" aria-hidden="true"></span>
+      <span class="anchor-text">关于</span>
+    </button>
+
+    <div class="header-anchors">
+      <button type="button" class="wall-anchor" data-open-acoustic="timer">
+        <span class="anchor-slit" aria-hidden="true"></span>
+        <span class="anchor-text">专注</span>
+      </button>
+      <button type="button" id="hdr-sound-anchor" class="wall-anchor" data-open-acoustic="mixer">
+        <span class="anchor-slit anchor-slit-live" aria-hidden="true"></span>
+        <span class="anchor-text">声场</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hidden Source Textures Preload Bank for WebGL2 GPU Upload -->
+  <div id="texture-bank" class="texture-bank" aria-hidden="true">
+    <img data-tex="s1-scene" src="./assets/layers/s1-scene.webp" alt="" />
+    <img data-tex="s1-mid" src="./assets/layers/s1-mid.webp" alt="" />
+    <img data-tex="s1-near" src="./assets/layers/s1-near.webp" alt="" />
+    <img data-tex="s2-scene" src="./assets/layers/s2-scene.webp" alt="" />
+    <img data-tex="s2-mid" src="./assets/layers/s2-mid.webp" alt="" />
+    <img data-tex="s2-near" src="./assets/layers/s2-near.webp" alt="" />
+    <img data-tex="s3-scene" src="./assets/layers/s3-scene.webp" alt="" />
+    <img data-tex="s3-mid" src="./assets/layers/s3-mid.webp" alt="" />
+    <img data-tex="s3-near" src="./assets/layers/s3-near.webp" alt="" />
+    <img data-tex="s4-scene" src="./assets/layers/s4-scene.webp" alt="" />
+    <img data-tex="s4-mid" src="./assets/layers/s4-mid.webp" alt="" />
+    <img data-tex="s4-near" src="./assets/layers/s4-near.webp" alt="" />
+    <img data-tex="s5-scene" src="./assets/layers/s5-scene.webp" alt="" />
+    <img data-tex="s5-mid" src="./assets/layers/s5-mid.webp" alt="" />
+    <img data-tex="t12-left" src="./assets/layers/t12-door-left.webp" alt="" />
+    <img data-tex="t12-right" src="./assets/layers/t12-door-right.webp" alt="" />
+    <img data-tex="t23-wipe" src="./assets/layers/t23-wipe.webp" alt="" />
+    <img data-tex="t34-wipe" src="./assets/layers/t34-wipe.webp" alt="" />
+    <img data-studio-tex="mixer" src="./assets/layers/studio-mixer.webp" alt="" />
+    <img data-studio-tex="timer" src="./assets/layers/studio-timer.webp" alt="" />
+    <img data-studio-tex="slits" src="./assets/layers/studio-slits.webp" alt="" />
+  </div>
+
+  <!-- Fixed Full-Viewport WebGL2 Shader Stage + Z-Sandwiched Opening Cover -->
+  <main id="parallax-stage" class="parallax-stage" aria-label="素窟建筑纸雕与声景空间">
+    <!-- Primary WebGL2 / GLSL Cinema Shader Canvas -->
+    <canvas id="gl-stage" class="gl-stage" aria-hidden="true"></canvas>
+
+    <!-- Scene 1 Z-Sandwiched Sculpted Title + Foreground Cutouts (Active only during Scene 1) -->
+    <div id="cover-sandwich" class="cover-sandwich">
+      <div id="s1-title-layer" class="cover-title-layer">
+        <div class="cover-title-lockup">
+          <h1 class="cover-title">
+            <span class="cover-char">素</span>
+            <span class="cover-axis-slit" aria-hidden="true"></span>
+            <span class="cover-char">窟</span>
+          </h1>
+        </div>
+      </div>
+      <div class="cover-fg-frame">
+        <img id="s1-mid-front" class="cover-fg-img" src="./assets/layers/s1-mid.webp" alt="折叠素白建筑纸雕山体" />
+        <img id="s1-near-front" class="cover-fg-img" src="./assets/layers/s1-near.webp" alt="双侧素白折纸建筑门框" />
+      </div>
+    </div>
+  </main>
+
+  <!-- Viewport-Locked Frameless Curatorial Wall Copy & Diegetic Prism Hotspot -->
+  <div id="copy-stage" class="copy-stage">
+    <div id="s2-copy" class="story-copy copy-top-left theme-on-paper">
+      <div class="editorial-rail">
+        <h2>白纸成窟，隔绝喧嚣</h2>
+        <p>把莫高窟的深邃空间折叠进清晨廊柱。褪去浓艳颜料，只留纸张折面与一束冷光。</p>
+      </div>
+    </div>
+
+    <div id="s3-copy" class="story-copy copy-top-right theme-on-slate">
+      <div class="editorial-rail">
+        <h2>剥离色彩，只余结构</h2>
+        <p>将藻井还原为纯粹的折纸几何与声学穹顶。顶孔光落入时，理性秩序便成为自习心流容器。</p>
+      </div>
+    </div>
+
+    <div id="s4-copy" class="story-copy copy-top-left theme-on-slate rail-amber">
+      <div class="editorial-rail">
+        <h2>风过鸣沙，化作白噪</h2>
+        <p>鸣沙低风、洞窟泛音与古谱拨弦，在此实时合成。戴上耳机，在校园开启一片无扰之地。</p>
+      </div>
+    </div>
+
+    <div id="s5-copy" class="story-copy copy-finale-wall theme-on-paper">
+      <h2 class="finale-title">步入素窟</h2>
+      <div class="finale-axis-rule" aria-hidden="true"></div>
+      <p class="finale-lead">轻触下方纸棱唤醒声场，或择一道光缝进入声学装置。</p>
+
+      <!-- Frameless Vertical Light-Slit Portals (Zero Solid Rectangles) -->
+      <div class="slit-portals" role="group" aria-label="声景装置入口">
+        <button type="button" class="slit-portal" data-open-acoustic="mixer">
+          <span class="portal-crease" aria-hidden="true"></span>
+          <span class="portal-name">声景混音</span>
+        </button>
+        <button type="button" class="slit-portal" data-open-acoustic="timer">
+          <span class="portal-crease" aria-hidden="true"></span>
+          <span class="portal-name">光影自习</span>
+        </button>
+        <button type="button" class="slit-portal" data-open-acoustic="slits">
+          <span class="portal-crease" aria-hidden="true"></span>
+          <span class="portal-name">古谱光缝</span>
+        </button>
+        <button type="button" class="slit-portal" data-open-acoustic="about">
+          <span class="portal-crease" aria-hidden="true"></span>
+          <span class="portal-name">关于素窟</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Diegetic Interactive Hotspot Mapped Directly Onto the Physical White Paper Prism -->
+    <button
+      type="button"
+      id="prism-hotspot"
+      class="prism-hotspot"
+      aria-label="轻触纸棱：唤醒或暂停敦煌校园声场并激发光影声波"
+      title="轻触纸棱 · 唤醒声场"
+    >
+      <span class="prism-ring" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <!-- Reversible Scroll Track -->
+  <div id="scroll-track" class="scroll-track" aria-hidden="true"></div>
+
+  <!-- FULL-SCREEN PHYSICAL PAPER-ARCHITECTURE STUDIO CHAMBERS (<dialog>) -->
+  <dialog id="acoustic-dialog" class="studio-chamber-dialog" aria-labelledby="studio-chamber-title">
+    <!-- Full-Bleed WebGL2 GLSL Interactive Paper Chamber Canvas -->
+    <canvas id="studio-gl-canvas" class="studio-gl-canvas" aria-hidden="true"></canvas>
+
+    <!-- Frameless Top Architectural Navigation (Zero Modal Box, Zero Solid Buttons) -->
+    <header class="chamber-nav">
+      <button type="button" id="acoustic-close" class="chamber-link chamber-back" aria-label="返回主展厅">
+        <span class="nav-hairline" aria-hidden="true"></span>
+        <span>返回素窟</span>
+      </button>
+
+      <nav class="chamber-switcher" role="tablist" aria-label="声学纸雕展厅切换">
+        <h2 id="studio-chamber-title" class="sr-only">素窟物理纸雕声景展厅</h2>
+        <button type="button" class="chamber-tab is-active" role="tab" aria-selected="true" data-tab="mixer">声景室</button>
+        <span class="chamber-sep" aria-hidden="true"></span>
+        <button type="button" class="chamber-tab" role="tab" aria-selected="false" data-tab="timer">光影钟</button>
+        <span class="chamber-sep" aria-hidden="true"></span>
+        <button type="button" class="chamber-tab" role="tab" aria-selected="false" data-tab="slits">古谱缝</button>
+        <span class="chamber-sep" aria-hidden="true"></span>
+        <button type="button" class="chamber-tab" role="tab" aria-selected="false" data-tab="about">关于</button>
+      </nav>
+
+      <button type="button" id="master-toggle-btn" class="chamber-link chamber-power" aria-pressed="false">
+        <span class="power-slit" aria-hidden="true"></span>
+        <span id="master-toggle-text">点亮声场</span>
+      </button>
+    </header>
+
+    <!-- Shared 16:9 Cover-Mapped Interactive Layer Locked 1:1 to Seedream Plates -->
+    <div class="chamber-stage-coords">
+
+      <!-- CHAMBER 0: 5 Physical Carved White-Paper Acoustic Alcoves -->
+      <section class="chamber-panel is-active" data-panel="mixer" role="tabpanel" aria-label="声景混音室">
+        <div class="alcove-hit-layer" id="alcove-hit-layer">
+          <div class="alcove-slot" data-slot="0" data-channel="wind" style="left:18.2%" role="slider" tabindex="0" aria-label="鸣沙微风音量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="55">
+            <div class="alcove-caption">
+              <span class="alcove-name">鸣沙</span>
+              <span class="alcove-val" data-val-for="wind">55</span>
+            </div>
+          </div>
+          <div class="alcove-slot" data-slot="1" data-channel="drone" style="left:31.9%" role="slider" tabindex="0" aria-label="洞窟共鸣音量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="42">
+            <div class="alcove-caption">
+              <span class="alcove-name">洞窟</span>
+              <span class="alcove-val" data-val-for="drone">42</span>
+            </div>
+          </div>
+          <div class="alcove-slot" data-slot="2" data-channel="pipa" style="left:45.6%" role="slider" tabindex="0" aria-label="古谱拨弦音量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="38">
+            <div class="alcove-caption">
+              <span class="alcove-name">古谱</span>
+              <span class="alcove-val" data-val-for="pipa">38</span>
+            </div>
+          </div>
+          <div class="alcove-slot" data-slot="3" data-channel="rain" style="left:59.3%" role="slider" tabindex="0" aria-label="雨落廊檐音量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25">
+            <div class="alcove-caption">
+              <span class="alcove-name">廊雨</span>
+              <span class="alcove-val" data-val-for="rain">25</span>
+            </div>
+          </div>
+          <div class="alcove-slot" data-slot="4" data-channel="pulse" style="left:73.0%" role="slider" tabindex="0" aria-label="纸漏节拍音量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="alcove-caption">
+              <span class="alcove-name">纸漏</span>
+              <span class="alcove-val" data-val-for="pulse">0</span>
+            </div>
+          </div>
+        </div>
+
+        <footer class="chamber-footer">
+          <div class="frameless-presets" id="preset-row" role="group" aria-label="声景预设">
+            <button type="button" class="f-preset is-active" data-preset="midnight">凌晨自习窟</button>
+            <button type="button" class="f-preset" data-preset="library">雨落图书馆</button>
+            <button type="button" class="f-preset" data-preset="exam">考前静心室</button>
+            <button type="button" class="f-preset" data-preset="desert">大漠独行者</button>
+          </div>
+          <p class="chamber-whisper" id="audio-state-label">在纸槽内上下拖拽调节光柱与音量 · 点击预设即刻点亮声场</p>
+        </footer>
+      </section>
+
+      <!-- CHAMBER 1: Tadao Ando Physical White-Paper Sundial Sanctuary -->
+      <section class="chamber-panel" data-panel="timer" role="tabpanel" aria-label="光影自习室">
+        <div class="sundial-readout">
+          <div class="sundial-clock" id="timer-display">25:00</div>
+          <p class="sundial-meta">
+            <span>已完成 <strong id="stat-sessions">0</strong> 轮</span>
+            <span class="meta-dot" aria-hidden="true">·</span>
+            <span>累计沉浸 <strong id="stat-minutes">0</strong> 分钟</span>
+          </p>
+        </div>
+
+        <footer class="chamber-footer sundial-footer">
+          <div class="frameless-presets" id="duration-row" role="group" aria-label="专注时长">
+            <button type="button" class="f-preset" data-mins="15">15 分钟</button>
+            <button type="button" class="f-preset is-active" data-mins="25">25 分钟</button>
+            <button type="button" class="f-preset" data-mins="45">45 分钟</button>
+            <button type="button" class="f-preset" data-mins="60">60 分钟</button>
+          </div>
+
+          <input
+            type="text"
+            id="study-note-input"
+            class="hairline-note-input"
+            maxlength="24"
+            placeholder="写一句此刻的自习注记（将印入极简展签）"
+          />
+
+          <div class="sundial-actions">
+            <button type="button" id="timer-start-btn" class="slit-action slit-action-primary">
+              <span class="act-slit" aria-hidden="true"></span>
+              <span>开始专注</span>
+            </button>
+            <button type="button" id="timer-reset-btn" class="slit-action">
+              <span class="act-slit" aria-hidden="true"></span>
+              <span>重置</span>
+            </button>
+            <button type="button" id="export-card-btn" class="slit-action">
+              <span class="act-slit" aria-hidden="true"></span>
+              <span>导出展签</span>
+            </button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- CHAMBER 2: 8 Physical Knife-Cut White-Paper Acoustic Harp Crevices -->
+      <section class="chamber-panel" data-panel="slits" role="tabpanel" aria-label="古谱光缝室">
+        <div class="harp-hit-layer" id="slits-stage" role="group" aria-label="八道敦煌五音古谱纸缝">
+          <button type="button" class="harp-crevice" data-note="0" data-key="a" style="left:20.88%">
+            <span class="crevice-caption"><em>宫</em><small>A</small></span>
+          </button>
+          <button type="button" class="harp-crevice" data-note="1" data-key="s" style="left:29.02%">
+            <span class="crevice-caption"><em>商</em><small>S</small></span>
+          </button>
+          <button type="button" class="harp-crevice" data-note="2" data-key="d" style="left:37.32%">
+            <span class="crevice-caption"><em>角</em><small>D</small></span>
+          </button>
+          <button type="button" class="harp-crevice" data-note="3" data-key="f" style="left:45.59%">
+            <span class="crevice-caption"><em>徵</em><small>F</small></span>
+          </button>
+          <button type="button" class="harp-crevice" data-note="4" data-key="g" style="left:53.73%">
+            <span class="crevice-caption"><em>羽</em><small>G</small></span>
+          </button>
+          <button type="button" class="harp-crevice" data-note="5" data-key="h" style="left:61.89%">
+            <span class="crevice-caption"><em>清宫</em><small>H</small></span>
+          </button>
+          <button type="button" class="harp-crevice" data-note="6" data-key="j" style="left:70.25%">
+            <span class="crevice-caption"><em>清商</em><small>J</small></span>
+          </button>
+          <button type="button" class="harp-crevice" data-note="7" data-key="k" style="left:78.50%">
+            <span class="crevice-caption"><em>清角</em><small>K</small></span>
+          </button>
+        </div>
+
+        <footer class="chamber-footer">
+          <button type="button" id="slits-auto-btn" class="slit-action">
+            <span class="act-slit" aria-hidden="true"></span>
+            <span id="slits-auto-text">自动漫游演奏</span>
+          </button>
+          <p class="chamber-whisper">点击、划过纸缝，或按键盘 A - K 拨响敦煌《琵琶谱》五音</p>
+        </footer>
+      </section>
+
+      <!-- CHAMBER 3: Frameless Curatorial Statement ("关于 · 电子文创设计理念") -->
+      <section class="chamber-panel" data-panel="about" role="tabpanel" aria-label="关于素窟与电子文创设计理念">
+        <article class="about-wall">
+          <div class="about-colophon">
+            <h3 class="about-title">
+              <span>素</span>
+              <span class="about-title-slit" aria-hidden="true"></span>
+              <span>窟</span>
+            </h3>
+            <p class="about-subtitle">敦煌建筑纸模与校园声景数字文创</p>
+
+            <dl class="about-spec-list">
+              <div class="about-spec-row">
+                <dt>作品形态</dt>
+                <dd>网页数字文创 · 声学交互装置</dd>
+              </div>
+              <div class="about-spec-row">
+                <dt>视觉媒介</dt>
+                <dd>素白建筑纸雕 × WebGL2 光水渲染</dd>
+              </div>
+              <div class="about-spec-row">
+                <dt>声音引擎</dt>
+                <dd>Web Audio 实时程序化合成</dd>
+              </div>
+              <div class="about-spec-row">
+                <dt>服务对象</dt>
+                <dd>大学生自习专注与精神留白日常</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="about-manifesto">
+            <div class="manifesto-item">
+              <h4>从纪念品消费转向日常陪伴</h4>
+              <p>实体文创常陷入「贴图式徽章」与一次性打卡纪念的窠臼。本项目面向高校学生的真实高频需求，以「自习降噪、光影计时与片刻调弦留白」为切口，用零门槛的网页数字文创形态，让文化产品真正融入每天打开的桌面与耳机。</p>
+            </div>
+
+            <div class="manifesto-item">
+              <h4>剥离浓艳符号，以素白空间转译敦煌</h4>
+              <p>跳出常见的红金飞天与高饱和彩绘拼贴，转而提炼莫高窟的洞窟纵深、藻井几何秩序、鸣沙低频风律与藏经洞《琵琶谱》五声结构。全站以 90% 素白无酸纸模承载 10% 青金石冷光与暮色暖金，呈现克制而当代的美术馆空间感。</p>
+            </div>
+
+            <div class="manifesto-item">
+              <h4>多平面纸雕视差与物理声光共振</h4>
+              <p>以 Seedream 5.5 原生透明多层纸雕构建刚体 2.5D 景深，配合原生 WebGL2 层间实体投影、实时二维浅水波动方程与 Web Audio 实时声场，让每一次滚动穿门、槽内调光与水镜拨弦，都成为可感知的光影与水波共振。</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+    </div>
+  </dialog>
+
+  <script src="./webgl-stage.js"></script>
+  <script src="./studio-webgl.js"></script>
+  <script src="./soundscape.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

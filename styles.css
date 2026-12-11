@@ -1,0 +1,1317 @@
+/* ==========================================================================
+   素窟 - Frameless Diegetic Museum Typography + WebGL2 Paper-Light Aesthetic
+   Zero solid rectangular sticker buttons, zero generic SaaS chrome
+   ========================================================================== */
+
+:root {
+  --paper-bright: #f2f0eb;
+  --slate-void: #12161b;
+  --slate-surface: #181d24;
+  --ink-dark: #141920;
+  --ink-body: #272f38;
+  --ink-light: #f1efe9;
+  --ink-light-muted: #d6d3cb;
+  --lapis: #1c4a8c;
+  --lapis-slit: #2762bc;
+  --lapis-glow: #3b7be0;
+  --amber: #c79355;
+
+  /* Dynamic pointer-reactive paper cast shadow offsets updated by app.js */
+  --sh-x: 0px;
+  --sh-y: 2px;
+
+  --font-display: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", serif;
+  --font-sans: "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", sans-serif;
+  --font-mono: "Sarasa Mono SC", "Noto Sans Mono CJK SC", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--slate-void);
+  color: var(--ink-light);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--slate-void);
+  overflow-x: hidden;
+}
+
+.texture-bank {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Minimalist Architectural Slit Loader
+   ========================================================================== */
+.stage-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  background-color: var(--slate-void);
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+
+.stage-loader.is-ready {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.stage-loader.is-instant-hidden {
+  display: none !important;
+}
+
+.loader-slit {
+  width: 2px;
+  height: 54px;
+  background-color: var(--lapis-glow);
+  animation: slit-breathe 1.6s ease-in-out infinite;
+}
+
+.loader-text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 0.86rem;
+  letter-spacing: 0.36em;
+  padding-left: 0.36em;
+  color: var(--ink-light-muted);
+}
+
+@keyframes slit-breathe {
+  0%, 100% { opacity: 0.25; transform: scaleY(0.68); }
+  50% { opacity: 1; transform: scaleY(1); }
+}
+
+/* ==========================================================================
+   Frameless Diegetic Corner Anchors (ZERO Solid Rectangles!)
+   ========================================================================== */
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 300;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: clamp(22px, 3.2dvh, 34px) clamp(20px, 1.7vw, 26px) 0;
+  pointer-events: none;
+  color: var(--ink-dark);
+  transition: opacity 0.3s ease, visibility 0.3s ease, color 0.35s ease;
+}
+
+.brand-anchor {
+  justify-self: start;
+}
+
+.header-center-anchor {
+  justify-self: center;
+}
+
+.header-anchors {
+  justify-self: end;
+}
+
+.site-header.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.site-header.header-on-slate {
+  color: var(--ink-light);
+}
+
+.site-header.header-right-light .header-anchors {
+  color: #f5f3ee;
+}
+
+.brand-anchor,
+.wall-anchor {
+  position: relative;
+  pointer-events: auto;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 10px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.brand-char {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1rem, min(1.3vw, 2.15dvh), 1.16rem);
+  line-height: 1;
+}
+
+.brand-slit {
+  width: 1px;
+  height: 14px;
+  background-color: var(--lapis-slit);
+  opacity: 0.9;
+  transition: height 0.25s ease;
+}
+
+.brand-anchor:hover .brand-slit {
+  height: 19px;
+}
+
+.header-left,
+.header-anchors {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.8vw, 22px);
+}
+
+.anchor-slit {
+  width: 1.5px;
+  height: 15px;
+  background-color: currentColor;
+  opacity: 0.42;
+  transition: height 0.28s ease, background-color 0.28s ease, opacity 0.28s ease, box-shadow 0.28s ease;
+}
+
+.anchor-slit-live {
+  background-color: var(--lapis-slit);
+  opacity: 0.95;
+}
+
+.wall-anchor.is-sound-active .anchor-slit-live {
+  height: 20px;
+  background-color: var(--lapis-glow);
+  box-shadow: 0 0 10px rgba(59, 123, 224, 0.8);
+}
+
+.anchor-text {
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(0.88rem, min(1.06vw, 1.85dvh), 0.98rem);
+  letter-spacing: 0.28em;
+}
+
+.anchor-text::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0.28em;
+  bottom: -5px;
+  height: 1px;
+  background-color: var(--lapis-slit);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wall-anchor:hover .anchor-slit {
+  height: 20px;
+  background-color: var(--lapis-glow);
+  opacity: 1;
+}
+
+.wall-anchor:hover .anchor-text::after {
+  transform: scaleX(1);
+}
+
+/* ==========================================================================
+   WebGL2 Full-Viewport Stage + Scene 1 Z-Sandwiched Sculpted Title
+   ========================================================================== */
+.scroll-track {
+  position: relative;
+  width: 100%;
+  height: 1150vh;
+}
+
+.parallax-stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--slate-void);
+}
+
+.gl-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+.cover-sandwich {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.cover-sandwich.is-culled {
+  visibility: hidden;
+}
+
+.cover-title-layer {
+  position: absolute;
+  top: 22.5dvh;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.cover-title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(28px, 4.4vw, 68px);
+  font-family: var(--font-display);
+  font-weight: 200;
+  font-size: clamp(4.8rem, min(14.5vw, 22dvh), 13.8rem);
+  line-height: 1;
+  color: #151a21;
+  user-select: none;
+  /* Physical raised-paper cast shadow responding live to pointer light */
+  filter: drop-shadow(var(--sh-x) var(--sh-y) 0px rgba(21, 26, 33, 0.08));
+}
+
+.cover-char {
+  display: inline-block;
+}
+
+/* Razor-thin vertical lapis-blue architectural light slit bisecting the title */
+.cover-axis-slit {
+  width: 1.5px;
+  height: clamp(64px, 12dvh, 138px);
+  background: linear-gradient(
+    180deg,
+    rgba(28, 74, 140, 0) 0%,
+    rgba(39, 98, 188, 0.92) 48%,
+    rgba(28, 74, 140, 0) 100%
+  );
+  transform: translateY(4%);
+}
+
+.cover-fg-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  width: max(100vw, calc(100dvh * 16 / 9));
+  height: max(100dvh, calc(100vw * 9 / 16));
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cover-fg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center center;
+}
+
+#s1-mid-front { z-index: 1; }
+#s1-near-front { z-index: 2; }
+
+/* ==========================================================================
+   Frameless Curatorial Exhibition Wall Copy (Scenes 2, 3, 4, 5)
+   ========================================================================== */
+.copy-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.story-copy {
+  position: absolute;
+  pointer-events: auto;
+  text-shadow: none;
+  opacity: 0;
+  visibility: hidden;
+  isolation: isolate;
+}
+
+.story-copy.theme-on-paper::before {
+  content: "";
+  position: absolute;
+  inset: -48px -72px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgba(241, 239, 234, 0.72) 0%,
+    rgba(241, 239, 234, 0.34) 58%,
+    rgba(241, 239, 234, 0) 100%
+  );
+}
+
+/* Vertical 1px architectural gallery wall axis rail */
+.editorial-rail {
+  padding-left: clamp(18px, 2vw, 26px);
+  border-left: 1px solid rgba(39, 98, 188, 0.65);
+}
+
+.rail-amber .editorial-rail {
+  border-left-color: rgba(199, 147, 85, 0.75);
+}
+
+.story-copy h2 {
+  margin: 0 0 clamp(14px, 2dvh, 22px);
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.6rem, min(2.7vw, 4.6dvh), 2.65rem);
+  line-height: 1.24;
+  letter-spacing: 0.14em;
+}
+
+.story-copy p {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(0.95rem, min(1.12vw, 2dvh), 1.08rem);
+  line-height: 2.05;
+  letter-spacing: 0.05em;
+}
+
+.copy-top-left {
+  top: clamp(96px, 13.5dvh, 142px);
+  left: clamp(36px, 5.6vw, 90px);
+  max-width: min(490px, 38vw);
+}
+
+.copy-top-right {
+  top: clamp(96px, 13.5dvh, 142px);
+  right: clamp(36px, 5.6vw, 90px);
+  max-width: min(490px, 38vw);
+  text-align: left;
+}
+
+.theme-on-paper h2 { color: var(--ink-dark); }
+.theme-on-paper p { color: var(--ink-body); }
+.theme-on-slate h2 { color: var(--ink-light); }
+.theme-on-slate p { color: var(--ink-light-muted); }
+
+/* ==========================================================================
+   Scene 5 Finale: Sculpted Exhibition Wall + Frameless Light-Slit Portals
+   ========================================================================== */
+.copy-finale-wall {
+  top: clamp(114px, 17dvh, 180px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 46vw);
+  text-align: center;
+}
+
+.finale-title {
+  margin: 0 !important;
+  font-family: var(--font-display) !important;
+  font-weight: 200 !important;
+  font-size: clamp(2.4rem, min(4.6vw, 7.2dvh), 4.2rem) !important;
+  letter-spacing: 0.34em !important;
+  padding-left: 0.34em;
+  color: var(--ink-dark);
+}
+
+.finale-axis-rule {
+  width: 44px;
+  height: 1px;
+  margin: clamp(14px, 2.2dvh, 24px) auto;
+  background-color: var(--lapis-slit);
+}
+
+.finale-lead {
+  max-width: 440px;
+  margin: 0 auto !important;
+  padding: 6px 0;
+  line-height: 2.2 !important;
+  color: #2d3640 !important;
+}
+
+/* Frameless Vertical Light-Slit Portals (ZERO Solid Box Buttons!) */
+.slit-portals {
+  margin-top: clamp(26px, 4.2dvh, 46px);
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(20px, 2.8vw, 44px);
+}
+
+.slit-portal {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 6px 8px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  color: var(--ink-dark);
+}
+
+.portal-crease {
+  width: 1.5px;
+  height: clamp(26px, 3.8dvh, 38px);
+  background: linear-gradient(
+    180deg,
+    rgba(20, 25, 32, 0.16) 0%,
+    rgba(28, 74, 140, 0.92) 52%,
+    rgba(20, 25, 32, 0.16) 100%
+  );
+  transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1), width 0.25s ease, box-shadow 0.35s ease, background 0.3s ease;
+}
+
+.portal-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(0.92rem, min(1.12vw, 1.98dvh), 1.04rem);
+  letter-spacing: 0.22em;
+  padding-left: 0.22em;
+  white-space: nowrap;
+  color: var(--ink-dark);
+  transition: color 0.25s ease, transform 0.3s ease;
+}
+
+.slit-portal:hover .portal-crease {
+  height: clamp(36px, 5dvh, 50px);
+  width: 2.5px;
+  background: var(--lapis-glow);
+  box-shadow: 0 0 18px 2px rgba(59, 123, 224, 0.65);
+}
+
+.slit-portal:hover .portal-name {
+  color: var(--lapis);
+  transform: translateY(2px);
+}
+
+/* Diegetic Physical Paper Prism Hotspot on Scene 5 Stepped Terrace */
+.prism-hotspot {
+  position: absolute;
+  left: 50%;
+  top: 75%;
+  transform: translate(-50%, -50%);
+  width: clamp(110px, 11vw, 170px);
+  height: clamp(110px, 14dvh, 170px);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.prism-hotspot.is-active {
+  pointer-events: auto;
+  opacity: 1;
+  visibility: visible;
+}
+
+.prism-ring {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(39, 98, 188, 0.45);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.prism-hotspot:hover .prism-ring {
+  opacity: 1;
+  transform: scale(1.25);
+}
+
+/* ==========================================================================
+   Full-Screen Physical Paper-Architecture Studio Chambers (<dialog>)
+   Zero dark popup boxes, zero solid buttons, zero HTML range sliders
+   ========================================================================== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.studio-chamber-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: #e8e5df;
+  color: var(--ink-dark);
+  overflow: hidden;
+}
+
+.studio-chamber-dialog::backdrop {
+  background: #e8e5df;
+}
+
+.studio-chamber-dialog:not([open]) {
+  display: none;
+}
+
+.studio-gl-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  display: block;
+  z-index: 1;
+}
+
+/* Frameless Top Architectural Gallery Navigation */
+.chamber-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: clamp(22px, 3.2dvh, 34px) clamp(24px, 4vw, 52px) 0;
+  pointer-events: none;
+}
+
+.chamber-link,
+.chamber-tab {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 6px 2px;
+  cursor: pointer;
+  pointer-events: auto;
+  color: var(--ink-dark);
+  outline: none;
+  transition: color 0.25s ease, opacity 0.25s ease;
+}
+
+.chamber-link:focus-visible,
+.chamber-tab:focus-visible,
+.f-preset:focus-visible,
+.slit-action:focus-visible {
+  outline: none;
+  text-decoration: underline;
+  text-underline-offset: 7px;
+  text-decoration-color: var(--lapis-slit);
+}
+
+.chamber-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(0.86rem, 1.05vw, 0.96rem);
+  letter-spacing: 0.24em;
+  text-shadow: 0 1px 12px rgba(242, 240, 235, 0.72);
+}
+
+.chamber-back {
+  justify-self: start;
+}
+
+.chamber-power {
+  justify-self: end;
+}
+
+.nav-hairline {
+  width: 24px;
+  height: 1px;
+  background-color: rgba(20, 25, 32, 0.55);
+  transition: width 0.28s ease, background-color 0.28s ease;
+}
+
+.chamber-back:hover .nav-hairline {
+  width: 34px;
+  background-color: var(--lapis);
+}
+
+.chamber-back:hover,
+.chamber-power:hover {
+  color: var(--lapis);
+}
+
+.power-slit {
+  width: 2px;
+  height: 18px;
+  background-color: rgba(20, 25, 32, 0.36);
+  transition: height 0.28s ease, background-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.chamber-power.is-playing {
+  color: var(--lapis);
+}
+
+.chamber-power.is-playing .power-slit {
+  height: 22px;
+  background-color: var(--lapis-glow);
+  box-shadow: 0 0 12px 2px rgba(59, 123, 224, 0.72);
+}
+
+.chamber-switcher {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(16px, 2.2vw, 30px);
+  pointer-events: auto;
+}
+
+.chamber-tab {
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(0.9rem, 1.12vw, 1.02rem);
+  letter-spacing: 0.26em;
+  padding: 6px 2px 9px;
+  padding-left: 0.26em;
+  color: rgba(20, 25, 32, 0.54);
+  text-shadow: 0 1px 10px rgba(242, 240, 235, 0.65);
+}
+
+.chamber-tab::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 0;
+  height: 1.5px;
+  background-color: var(--lapis-slit);
+  transform: translateX(-50%);
+  transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chamber-tab:hover {
+  color: var(--ink-dark);
+}
+
+.chamber-tab.is-active {
+  font-weight: 400;
+  color: var(--ink-dark);
+}
+
+.chamber-tab.is-active::after {
+  width: 22px;
+}
+
+.chamber-sep {
+  width: 1px;
+  height: 11px;
+  background-color: rgba(20, 25, 32, 0.22);
+}
+
+/* Viewport Container for Active Chamber Panel */
+.chamber-stage-coords {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.chamber-panel {
+  display: none;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.chamber-panel.is-active {
+  display: block;
+}
+
+/* 16:9 Cover-Locked Physical Coordinate Layer Matching studio-webgl.js coverUv() */
+.alcove-hit-layer,
+.harp-hit-layer {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100vw, calc(100dvh * 16 / 9));
+  height: max(100dvh, calc(100vw * 9 / 16));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* CHAMBER 0: 5 Physical Carved White-Paper Alcove Drag Zones */
+.alcove-slot {
+  position: absolute;
+  top: 26.8%;
+  width: 9.2%;
+  height: 46.2%;
+  cursor: ns-resize;
+  touch-action: none;
+  pointer-events: auto;
+  outline: none;
+}
+
+.alcove-slot:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--lapis-glow);
+}
+
+.alcove-caption {
+  position: absolute;
+  top: calc(100% + clamp(12px, 2dvh, 22px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.alcove-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(0.9rem, 1.1vw, 1.04rem);
+  letter-spacing: 0.24em;
+  padding-left: 0.24em;
+  color: var(--ink-dark);
+  text-shadow: 0 1px 10px rgba(242, 240, 235, 0.85);
+  transition: color 0.22s ease;
+}
+
+.alcove-val {
+  font-family: var(--font-mono);
+  font-size: clamp(0.72rem, 0.85vw, 0.82rem);
+  letter-spacing: 0.14em;
+  color: rgba(20, 25, 32, 0.62);
+  transition: color 0.22s ease;
+}
+
+.alcove-slot:hover .alcove-name,
+.alcove-slot.is-dragging .alcove-name {
+  color: var(--lapis);
+}
+
+.alcove-slot:hover .alcove-val,
+.alcove-slot.is-dragging .alcove-val {
+  color: var(--lapis-slit);
+}
+
+/* CHAMBER 1: Tadao Ando Physical Sundial Wall — Asymmetric Museum Wall Placement */
+.sundial-readout {
+  position: absolute;
+  top: 41%;
+  left: clamp(20%, 22.5vw, 25%);
+  transform: translateY(-50%);
+  text-align: left;
+  pointer-events: none;
+  user-select: none;
+}
+
+.sundial-clock {
+  font-family: var(--font-display);
+  font-weight: 200;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(3.6rem, min(7.4vw, 12.5dvh), 6.8rem);
+  line-height: 0.96;
+  letter-spacing: 0.08em;
+  color: var(--ink-dark);
+  text-shadow: 0 2px 24px rgba(242, 240, 235, 0.72);
+}
+
+.sundial-meta {
+  margin: clamp(14px, 2dvh, 22px) 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(0.78rem, 0.92vw, 0.88rem);
+  letter-spacing: 0.14em;
+  color: rgba(20, 25, 32, 0.76);
+  text-shadow: 0 1px 10px rgba(242, 240, 235, 0.85);
+}
+
+.sundial-meta strong {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  color: var(--ink-dark);
+}
+
+.meta-dot {
+  opacity: 0.45;
+}
+
+.sundial-footer {
+  bottom: clamp(12px, 2dvh, 22px);
+  gap: clamp(9px, 1.3dvh, 14px);
+}
+
+.hairline-note-input {
+  width: min(360px, 78vw);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(20, 25, 32, 0.36);
+  border-radius: 0;
+  padding: 6px 4px;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(0.8rem, 0.94vw, 0.9rem);
+  letter-spacing: 0.12em;
+  color: var(--ink-dark);
+  outline: none;
+  pointer-events: auto;
+  text-shadow: 0 1px 10px rgba(242, 240, 235, 0.9);
+  transition: border-color 0.25s ease;
+}
+
+.hairline-note-input::placeholder {
+  color: rgba(20, 25, 32, 0.56);
+}
+
+.hairline-note-input:focus {
+  border-bottom-color: var(--lapis-slit);
+}
+
+.sundial-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 3.6vw, 48px);
+  pointer-events: auto;
+}
+
+/* CHAMBER 2: 8 Physical Knife-Cut Paper Harp Crevices */
+.harp-crevice {
+  position: absolute;
+  top: 26.4%;
+  height: 51.8%;
+  width: 7.4%;
+  transform: translateX(-50%);
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: none;
+  outline: none;
+}
+
+.harp-crevice:focus-visible .crevice-caption em {
+  color: var(--lapis);
+}
+
+.crevice-caption {
+  position: absolute;
+  top: calc(100% + clamp(24px, 3.6dvh, 36px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.crevice-caption em {
+  font-style: normal;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(0.88rem, 1.05vw, 1.02rem);
+  letter-spacing: 0.14em;
+  padding-left: 0.14em;
+  color: var(--ink-dark);
+  text-shadow: 0 1px 10px rgba(242, 240, 235, 0.85);
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.crevice-caption small {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: rgba(20, 25, 32, 0.5);
+  transition: color 0.18s ease;
+}
+
+.harp-crevice:hover .crevice-caption em,
+.harp-crevice.is-lit .crevice-caption em {
+  color: var(--lapis);
+  transform: translateY(-2px);
+}
+
+.harp-crevice.is-lit .crevice-caption small {
+  color: var(--lapis-slit);
+}
+
+/* Shared Frameless Bottom Controls & Gallery Whisper */
+.chamber-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(18px, 3dvh, 34px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 1.5dvh, 16px);
+  padding: 0 24px;
+  pointer-events: none;
+}
+
+.frameless-presets {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 2.8vw, 38px);
+  pointer-events: auto;
+}
+
+.f-preset {
+  position: relative;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 4px 2px 8px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(0.84rem, 1vw, 0.94rem);
+  letter-spacing: 0.2em;
+  padding-left: 0.2em;
+  color: rgba(20, 25, 32, 0.72);
+  cursor: pointer;
+  outline: none;
+  text-shadow: 0 1px 12px rgba(242, 240, 235, 0.92);
+  transition: color 0.22s ease;
+}
+
+.f-preset::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 0;
+  height: 1.5px;
+  background-color: var(--lapis-slit);
+  transform: translateX(-50%);
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.f-preset:hover {
+  color: var(--ink-dark);
+}
+
+.f-preset.is-active {
+  font-weight: 400;
+  color: var(--lapis);
+}
+
+.f-preset.is-active::after {
+  width: 20px;
+}
+
+.slit-action {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 6px 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(0.86rem, 1.04vw, 0.96rem);
+  letter-spacing: 0.22em;
+  color: var(--ink-dark);
+  cursor: pointer;
+  pointer-events: auto;
+  text-shadow: 0 1px 10px rgba(242, 240, 235, 0.82);
+  transition: color 0.22s ease;
+}
+
+.act-slit {
+  width: 1.5px;
+  height: 16px;
+  background-color: rgba(20, 25, 32, 0.42);
+  transition: height 0.25s ease, width 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.slit-action-primary .act-slit {
+  width: 2px;
+  height: 20px;
+  background-color: var(--lapis-slit);
+  box-shadow: 0 0 10px rgba(59, 123, 224, 0.45);
+}
+
+.slit-action:hover,
+.slit-action.is-active {
+  color: var(--lapis);
+}
+
+.slit-action:hover .act-slit,
+.slit-action.is-active .act-slit {
+  height: 22px;
+  width: 2px;
+  background-color: var(--lapis-glow);
+  box-shadow: 0 0 12px 2px rgba(59, 123, 224, 0.6);
+}
+
+.chamber-whisper {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(0.74rem, 0.86vw, 0.82rem);
+  letter-spacing: 0.14em;
+  color: rgba(20, 25, 32, 0.56);
+  text-align: center;
+  text-shadow: 0 1px 8px rgba(242, 240, 235, 0.85);
+}
+
+/* CHAMBER 3: Frameless Museum Curatorial Wall ("关于 · 电子文创设计理念") */
+.about-wall {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -48%);
+  width: min(1040px, 86vw);
+  max-height: calc(100dvh - 140px);
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: minmax(240px, 0.72fr) minmax(0, 1.28fr);
+  gap: clamp(36px, 5.5vw, 84px);
+  align-items: start;
+  pointer-events: auto;
+  padding: 12px 4px;
+}
+
+.about-colophon {
+  padding-top: 4px;
+}
+
+.about-title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  font-family: var(--font-display);
+  font-weight: 200;
+  font-size: clamp(2.8rem, 4.6vw, 4.2rem);
+  line-height: 1;
+  color: var(--ink-dark);
+}
+
+.about-title-slit {
+  width: 1.5px;
+  height: clamp(32px, 4.8dvh, 48px);
+  background-color: var(--lapis-slit);
+}
+
+.about-subtitle {
+  margin: 18px 0 0;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(0.86rem, 1.02vw, 0.96rem);
+  letter-spacing: 0.16em;
+  line-height: 1.7;
+  color: rgba(20, 25, 32, 0.74);
+}
+
+.about-spec-list {
+  margin: clamp(28px, 4.2dvh, 46px) 0 0;
+  padding-top: 22px;
+  border-top: 1px solid rgba(20, 25, 32, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.about-spec-row {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+}
+
+.about-spec-row dt {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  color: rgba(20, 25, 32, 0.52);
+}
+
+.about-spec-row dd {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 0.84rem;
+  letter-spacing: 0.08em;
+  line-height: 1.55;
+  color: var(--ink-dark);
+}
+
+.about-manifesto {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(22px, 3.2dvh, 34px);
+}
+
+.manifesto-item {
+  position: relative;
+  padding-left: clamp(20px, 2.2vw, 28px);
+  border-left: 1px solid rgba(20, 25, 32, 0.16);
+}
+
+.manifesto-item::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 4px;
+  width: 2px;
+  height: 18px;
+  background-color: var(--lapis-slit);
+}
+
+.manifesto-item h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.06rem, 1.38vw, 1.24rem);
+  letter-spacing: 0.16em;
+  color: var(--ink-dark);
+}
+
+.manifesto-item p {
+  margin: 10px 0 0;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(0.86rem, 1vw, 0.94rem);
+  line-height: 1.92;
+  letter-spacing: 0.06em;
+  color: var(--ink-body);
+}
+
+/* ==========================================================================
+   Mobile & Reduced Motion
+   ========================================================================== */
+@media (max-width: 820px) {
+  .site-header {
+    padding: 18px 20px 0;
+  }
+
+  .cover-title-layer {
+    top: 21dvh;
+  }
+
+  .cover-title {
+    font-size: clamp(3.6rem, 16vw, 5.4rem);
+    gap: 22px;
+  }
+
+  .copy-top-left,
+  .copy-top-right {
+    top: 90px;
+    left: 20px;
+    right: 20px;
+    max-width: none;
+  }
+
+  .copy-finale-wall {
+    top: 17dvh;
+    width: calc(100vw - 40px);
+  }
+
+  .slit-portals {
+    gap: 24px;
+  }
+
+  .chamber-nav {
+    grid-template-columns: auto 1fr auto;
+    padding: 16px 16px 0;
+    gap: 8px;
+  }
+
+  .chamber-link {
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    gap: 6px;
+  }
+
+  .nav-hairline {
+    width: 14px;
+  }
+
+  .chamber-switcher {
+    gap: 10px;
+  }
+
+  .chamber-tab {
+    font-size: 0.82rem;
+    letter-spacing: 0.14em;
+  }
+
+  .sundial-readout {
+    top: 15dvh;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+  }
+
+  .sundial-clock {
+    font-size: clamp(3.2rem, 15vw, 5.4rem);
+  }
+
+  .about-wall {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    width: 88vw;
+    top: 52%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-slit { animation: none !important; }
+  .site-header,
+  .stage-loader { transition: none !important; }
+}
